@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Expenses</title>
+    
+    <style>
+        :root {
+            --primary-color: #007bff; /* Blue */
+            --success-color: #28a745; /* Green */
+            --danger-color: #dc3545;  /* Red */
+            --light-grey: #f8f9fa;
+            --dark-grey: #6c757d;
+            --text-color: #212529;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 12px rgba(0,0,0,0.05);
+            --border-radius: 6px;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            margin: 0 auto;
+            max-width: 900px;
+            padding: 20px;
+            background-color: var(--light-grey);
+            color: var(--text-color);
+        }
+        h1, h2 {
+            color: #343a40;
+            margin-bottom: 0.75em;
+        }
+        h1 {
+            text-align: center;
+        }
+        .container {
+            background-color: #ffffff;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+        
+        /* Form Styling */
+        #expense-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        #expense-form .full-width {
+            grid-column: 1 / -1;
+        }
+        
+        #expense-form label {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+        
+        #expense-form input[type="text"],
+        #expense-form input[type="number"],
+        #expense-form input[type="date"],
+        #expense-form select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            box-sizing: border-box; /* Important */
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        #expense-form input:focus,
+        #expense-form select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.15);
+        }
+        
+        #expense-form button {
+            grid-column: 1 / -1;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        #expense-form button:hover {
+            background: #0069d9;
+        }
+        #expense-form button:active {
+            transform: scale(0.99);
+        }
+        
+        /* Control Buttons (Download/Clear) */
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .controls button {
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 500;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.2s, box-shadow 0.2s;
+            color: white;
+        }
+        #download-csv {
+            background-color: var(--success-color);
+        }
+        #download-csv:hover {
+            background-color: #218838;
+            box-shadow: 0 2px 5px rgba(40,167,69,0.3);
+        }
+        #clear-all {
+            background-color: var(--danger-color);
+        }
+        #clear-all:hover {
+            background-color: #c82333;
+            box-shadow: 0 2px 5px rgba(220,53,69,0.3);
+        }
+        
+        /* Table Styling */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 14px;
+            border: 1px solid var(--border-color);
+            text-align: left;
+            vertical-align: middle;
+        }
+        th {
+            background-color: #e9ecef;
+            font-weight: 600;
+            color: #495057;
+        }
+        tr:nth-child(even) {
+            background-color: var(--light-grey);
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🏠 Home Expenses</h1>
+
+    <div class="container">
+        
+        <h2>Add New Expense</h2>
+        <form id="expense-form">
+            <div>
+                <label for="date">Date:</label>
+                <input type="date" id="date" required>
+            </div>
+            
+            <div>
+                <label for="month">Month:</label>
+                <select id="month" required>
+                    <option value="January">January</option>
+                    <option value="February">February</option>
+                    <option value="March">March</option>
+                    <option value="April">April</option>
+                    <option value="May">May</option>
+                    <option value="June">June</option>
+                    <option value="July">July</option>
+                    <option value="August">August</option>
+                    <option value="September">September</option>
+                    <option value="October">October</option>
+                    <option value="November">November</option>
+                    <option value="December">December</option>
+                </select>
+            </div>
+            
+            <div>
+                <label for="category">Category:</label>
+                <input type="text" id="category" placeholder="e.g., Groceries, Rent" required>
+            </div>
+            
+            <div>
+                <label for="amount">Amount (₹):</label>
+                <input type="number" id="amount" min="0.01" step="0.01" placeholder="e.g., 1500.50" required>
+            </div>
+            
+            <div class="full-width">
+                <label for="description">Description (Optional):</label>
+                <input type="text" id="description" placeholder="e.g., Milk, bread, and eggs">
+            </div>
+
+            <button type="submit">Add Expense</button>
+        </form>
+    </div>
+
+    <div class="container">
+        <h2>All Expenses</h2>
+        
+        <div class="controls">
+            <button id="download-csv">Download as CSV</button>
+            <button id="clear-all">Clear All Data</button>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Month</th>
+                    <th>Category</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="expense-list">
+                </tbody>
+        </table>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // --- 1. GET DOM ELEMENTS ---
+            const expenseForm = document.getElementById('expense-form');
+            const expenseList = document.getElementById('expense-list');
+            const downloadBtn = document.getElementById('download-csv');
+            const clearBtn = document.getElementById('clear-all');
+            
+            const dateInput = document.getElementById('date');
+            const monthInput = document.getElementById('month');
+            const categoryInput = document.getElementById('category');
+            const amountInput = document.getElementById('amount');
+            const descriptionInput = document.getElementById('description');
+            
+            dateInput.valueAsDate = new Date();
+
+            function syncMonthToDate() {
+                try {
+                    const date = new Date(dateInput.value);
+                    // Adding time zone offset to prevent off-by-one day errors
+                    const correctedDate = new Date(date.getTime() + Math.abs(date.getTimezoneOffset() * 60000));
+                    const monthName = correctedDate.toLocaleString('default', { month: 'long' });
+                    monthInput.value = monthName;
+                } catch (e) {
+                    console.error("Invalid date:", e);
+                }
+            }
+            
+            dateInput.addEventListener('change', syncMonthToDate);
+            syncMonthToDate(); // Run on load
+
+            // --- 2. STATE MANAGEMENT (DATA) ---
+            const STORAGE_KEY = 'homeExpenses';
+            let expenses = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+            // --- 3. CORE FUNCTIONS ---
+
+            function saveExpenses() {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(expenses));
+            }
+
+            function renderTable() {
+                expenseList.innerHTML = '';
+                
+                expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+                if (expenses.length === 0) {
+                    expenseList.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">No expenses added yet.</td></tr>';
+                    return;
+                }
+
+                expenses.forEach(expense => {
+                    const row = document.createElement('tr');
+                    const formattedAmount = parseFloat(expense.amount).toFixed(2);
+                    
+                    // Sanitize text content to prevent issues
+                    const escapeHTML = (str) => str.replace(/[&<>"']/g, match => ({
+                        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+                    }[match]));
+
+                    row.innerHTML = `
+                        <td>${escapeHTML(expense.date)}</td>
+                        <td>${escapeHTML(expense.month)}</td>
+                        <td>${escapeHTML(expense.category)}</td>
+                        <td>${escapeHTML(expense.description)}</td>
+                        <td>₹${formattedAmount}</td>
+                        <td>
+                            <button class="delete-btn" data-id="${expense.id}">Delete</button>
+                        </td>
+                    `;
+                    expenseList.appendChild(row);
+                });
+            }
+
+            function addExpense(date, month, category, amount, description) {
+                const newExpense = {
+                    id: Date.now(),
+                    date,
+                    month,
+                    category,
+                    amount,
+                    description
+                };
+                
+                expenses.push(newExpense);
+                saveExpenses();
+                renderTable();
+            }
+
+            function deleteExpense(id) {
+                expenses = expenses.filter(expense => expense.id !== id);
+                saveExpenses();
+                renderTable();
+            }
+
+            function downloadCSV() {
+                if (expenses.length === 0) {
+                    alert('No expenses to download.');
+                    return;
+                }
+
+                const headers = 'Date,Month,Category,Description,Amount (INR)\n';
+
+                const rows = expenses.map(e => {
+                    // Handle commas, quotes, and newlines in text fields
+                    const escapeCSV = (str) => {
+                        if (str.includes(',') || str.includes('"') || str.includes('\n')) {
+                            return `"${str.replace(/"/g, '""')}"`;
+                        }
+                        return str;
+                    };
+                    
+                    return [
+                        e.date,
+                        e.month,
+                        escapeCSV(e.category),
+                        escapeCSV(e.description),
+                        e.amount
+                    ].join(',');
+                }).join('\n');
+
+                const csvContent = headers + rows;
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const link = document.createElement('a');
+                const url = URL.createObjectURL(blob);
+                
+                link.setAttribute('href', url);
+                link.setAttribute('download', 'home-expenses.csv');
+                link.style.visibility = 'hidden';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+
+            // --- 4. EVENT LISTENERS ---
+
+            expenseForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const date = dateInput.value;
+                const month = monthInput.value;
+                const category = categoryInput.value;
+                const amount = amountInput.value;
+                const description = descriptionInput.value;
+
+                addExpense(date, month, category, amount, description);
+                
+                expenseForm.reset();
+                dateInput.valueAsDate = new Date();
+                syncMonthToDate(); // Re-sync month after reset
+                categoryInput.focus(); // Focus on category for next entry
+            });
+
+            expenseList.addEventListener('click', (e) => {
+                if (e.target.classList.contains('delete-btn')) {
+                    const id = parseInt(e.target.dataset.id, 10);
+                    if (confirm('Are you sure you want to delete this expense?')) {
+                        deleteExpense(id);
+                    }
+                }
+            });
+
+            downloadBtn.addEventListener('click', downloadCSV);
+
+            clearBtn.addEventListener('click', () => {
+                if (confirm('ARE YOU SURE?\nThis will delete all saved expense data permanently.')) {
+                    expenses = [];
+                    saveExpenses();
+                    renderTable();
+                }
+            });
+            
+            // --- 5. INITIAL RENDER ---
+            renderTable();
+        });
+    </script>
+
+</body>
+</html>
